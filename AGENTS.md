@@ -1,15 +1,22 @@
 # AGENTS.md
 
-Single-page Vite + React 19 + TypeScript app that generates a payment receipt preview and exports it as a PNG. No backend, no tests, no CI.
+Single-page Vite + React 19 + TypeScript app that generates a payment receipt preview and exports it as a PNG. No backend.
 
 ## Commands
 
 - Package manager is **pnpm** (`pnpm-lock.yaml`; README's `npm install` is stale).
 - `pnpm dev` — start Vite dev server.
-- `pnpm build` — `tsc -b && vite build` (project-reference typecheck; type errors fail the build).
-- `pnpm exec tsc -b` — typecheck only (there is no separate `typecheck` script).
-- `pnpm lint` — ESLint over `**/*.{ts,tsx}` only.
-- No test runner or test script exists; verify changes via `pnpm build` and `pnpm lint`.
+- `pnpm build` — `pnpm typecheck && vite build`.
+- `pnpm typecheck` — `tsc -b` over the app and node project references.
+- `pnpm lint` — ESLint over `**/*.{ts,tsx}` (includes test files).
+- `pnpm test` — run Vitest once; `pnpm test:watch` for watch mode; `pnpm exec vitest run src/lib/calculations.test.ts` for a single file.
+- CI (`.github/workflows/ci.yml`) runs `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm build` on Node 24 with pnpm 12.
+
+## Testing
+
+- Vitest config lives in `vite.config.ts` (default environment `node`); tests are colocated as `*.test.ts(x)` under `src`.
+- Component tests that need the DOM opt in with `// @vitest-environment jsdom` at the top of the file (e.g. `ReceiptActionsModal.test.tsx`), using `@testing-library/react`.
+- Pure calculation logic lives in `src/lib/calculations.ts` and is unit-tested there; keep new derived math out of components.
 
 ## Architecture / conventions
 
@@ -19,8 +26,8 @@ Single-page Vite + React 19 + TypeScript app that generates a payment receipt pr
 - PNG export: `src/hooks/useGenerateReceipt.ts` captures `LightReceipt` with `domToPng` from `modern-screenshot` (scale 2, awaits `document.fonts.ready`); modal errors are surfaced through `errorMessage` rather than `alert`.
 - Form schema lives only in `src/lib/schemas.ts` (`ReceiptSchema`, `RECEIPT_DEFAULT_VALUES`, modality map). `hoursOfClasses` is an `HH:mm` duration string converted by `convertTimeToHours` in `src/lib/utils.ts`.
 - Derived values:
-  - `DynamicInputs.tsx` effect auto-fills each item's `subtotal` = hours × price (global, or per-item when `independantPricePerHour` is checked). It writes a `toFixed(2)` **string** into a field coerced to number; preserve 2-decimal precision.
-  - `useModifyTotal.ts` overwrites `totalToPay` with the sum of subtotals unless `modifyTotalToPay` is checked.
+  - `DynamicInputs.tsx` effect uses `calculateItemSubtotal` from `src/lib/calculations.ts` to auto-fill each item's `subtotal` = hours × price (global, or per-item when `independantPricePerHour` is checked). It writes a `toFixed(2)` **string** into a field coerced to number; preserve 2-decimal precision.
+  - `useModifyTotal.ts` uses `sumItemSubtotals` and overwrites `totalToPay` unless `modifyTotalToPay` is checked.
   - Toggles `independantSubjectOrService`, `independantModality`, `independantPricePerHour` switch between receipt-level values and per-item values when rendering.
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`, **no `tailwind.config.js`**. Theme tokens (`primary`, `secondary`, `primary-neutral`, `content`) and the class-based dark variant (`@custom-variant dark (&:where(.dark, .dark *))`) are declared in `src/index.css`. `useDarkMode` toggles `.dark` on `<html>` and stores `theme` in `localStorage`.
 - All UI copy and Zod validation messages are in Spanish; keep new user-facing text in Spanish.

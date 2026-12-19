@@ -1,5 +1,6 @@
 import { useFormContext, useWatch } from "react-hook-form"
 import type { ReceiptData } from "../lib/schemas"
+import { sumItemSubtotals } from "../lib/calculations"
 import { useEffect } from "react"
 
 export const useModifyTotal = () => {
@@ -20,7 +21,7 @@ export const useModifyTotal = () => {
 
   useEffect(() => {
     if (isModifyTotalToPay) return
-    const totalFromItems = items?.reduce((acc, item) => acc + (item.subtotal as number || 0), 0) || 0
+    const totalFromItems = sumItemSubtotals(items ?? [])
     setValue('totalToPay', totalFromItems)
   }, [isModifyTotalToPay, items, setValue])
 

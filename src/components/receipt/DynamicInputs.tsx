@@ -5,7 +5,7 @@ import RemoveButton from "../ui/RemoveButton"
 import ErrorMessage from "../ui/ErrorMessage"
 import AddItemButtom from "../ui/AddItemButtom"
 import { useEffect } from "react"
-import { convertTimeToHours } from "../../lib/utils"
+import { calculateItemSubtotal } from "../../lib/calculations"
 import Select from "../ui/Select";
 
 function DynamicInputs() {
@@ -42,16 +42,13 @@ function DynamicInputs() {
 
   useEffect(() => {
     items?.forEach((item, index) => {
-      const hours = convertTimeToHours(item.hoursOfClasses)
       const price = isIndependantPricePerHour
-        ? Number(item.independantPricePerHour)
-        : Number(globalPricePerHour)
+        ? item.independantPricePerHour
+        : globalPricePerHour
+      const calculatedSubtotal = calculateItemSubtotal(item.hoursOfClasses, price)
 
-      if (hours > 0 && price > 0) {
-        const calculatedSubtotal = hours * price
-        if (item.subtotal !== calculatedSubtotal) {
-          setValue(`items.${index}.subtotal`, calculatedSubtotal.toFixed(2))
-        }
+      if (calculatedSubtotal !== null && Number(item.subtotal) !== calculatedSubtotal) {
+        setValue(`items.${index}.subtotal`, calculatedSubtotal.toFixed(2))
       }
     })
   }, [items, isIndependantPricePerHour, globalPricePerHour, setValue])

@@ -57,9 +57,11 @@
    pnpm build
    ```
 
-6. ### Lint / Revisar el código:
+6. ### Lint, typecheck and tests / Lint, tipos y pruebas:
    ```bash
    pnpm lint
+   pnpm typecheck
+   pnpm test
    ```
 
 ## 📋 Roadmap / Próximos Pasos
