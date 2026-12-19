@@ -1,5 +1,5 @@
 import { FormProvider, useForm } from "react-hook-form"
-import { RECEIPT_DEFAULT_VALUES, ReceiptSchema, type ReceiptData } from "../../lib/schemas"
+import { createReceiptDefaultValues, RECEIPT_DEFAULT_VALUES, ReceiptSchema, type ReceiptData } from "../../lib/schemas"
 import { zodResolver } from "@hookform/resolvers/zod"
 import ReceiptForm from "./ReceiptForm"
 import ReceiptPreview from "./ReceiptPreview"
@@ -13,12 +13,18 @@ function Receipt() {
     defaultValues: RECEIPT_DEFAULT_VALUES
   })
 
-  const { isModalReceiptOpen, isLoading, receiptImage, errorMessage, previewRef, handleGenerate, onClose } = useGenerateReceipt()
+  const { isModalReceiptOpen, isLoading, receiptImage, errorMessage, previewRef, handleGenerate, onClose, clearReceipt } = useGenerateReceipt()
+
+  const handleReset = () => {
+    methods.reset(createReceiptDefaultValues())
+    clearReceipt()
+  }
 
   return (
     <FormProvider {...methods}>
       <ReceiptForm
         onGenerate={handleGenerate}
+        onReset={handleReset}
       />
       <ReceiptPreview />
 

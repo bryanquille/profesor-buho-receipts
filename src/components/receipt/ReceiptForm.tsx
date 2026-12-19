@@ -1,5 +1,5 @@
 import { useFormContext, useWatch, type FieldError } from "react-hook-form"
-import { type ReceiptData, mappedModalityOptions, RECEIPT_DEFAULT_VALUES } from "../../lib/schemas"
+import { type ReceiptData, mappedModalityOptions } from "../../lib/schemas"
 import Input from "../ui/Input"
 import Textarea from "../ui/Textarea"
 import Select from "../ui/Select"
@@ -10,14 +10,14 @@ import { useModifyTotal } from "../../hooks/useModifyTotal"
 
 interface ReceiptFormPropsTypes {
   onGenerate: () => void;
+  onReset: () => void;
 }
 
-function ReceiptForm({ onGenerate }: ReceiptFormPropsTypes) {
+function ReceiptForm({ onGenerate, onReset }: ReceiptFormPropsTypes) {
   const {
     register,
     control,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useFormContext<ReceiptData>()
 
@@ -197,7 +197,7 @@ function ReceiptForm({ onGenerate }: ReceiptFormPropsTypes) {
       <div className="flex justify-between items-center gap-4">
         <GenerateButton />
         <ResetButton
-          handleClick={() => reset(RECEIPT_DEFAULT_VALUES)}
+          handleClick={onReset}
         />
       </div>
     </form>

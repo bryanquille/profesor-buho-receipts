@@ -10,13 +10,16 @@ export const mappedModalityOptions: { [key in ModalityOptionsTypes]: string } = 
 }
 
 // Default values for the receipt form, matching the structure of ReceiptData
-export const RECEIPT_DEFAULT_VALUES: ReceiptData = {
+export const createReceiptDefaultValues = (): ReceiptData => ({
   customerName: '',
   studentName: '',
   teacherName: '',
   subjectOrService: '',
   modality: 'online' as const,
-  pricePerHour: undefined,
+  pricePerHour: '',
+  independantSubjectOrService: false,
+  independantModality: false,
+  independantPricePerHour: false,
   items: [{
     independantModality: 'online' as const,
     dateOfClasses: '',
@@ -26,7 +29,9 @@ export const RECEIPT_DEFAULT_VALUES: ReceiptData = {
   notesOrObservations: '',
   modifyTotalToPay: false,
   totalToPay: 0
-}
+})
+
+export const RECEIPT_DEFAULT_VALUES: ReceiptData = createReceiptDefaultValues()
 
 // Sub-schema for individual receipt items (classes or sessions)
 const ReceiptItemSchema = z.object({

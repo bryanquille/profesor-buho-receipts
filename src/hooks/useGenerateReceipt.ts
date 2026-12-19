@@ -7,12 +7,15 @@ export const useGenerateReceipt = () => {
   const [receiptImage, setReceiptImage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const previewRef = useRef<HTMLElement | null>(null)
+  const generationIdRef = useRef(0)
 
   const handleGenerate = async () => {
     if (!previewRef.current) return
+    const generationId = ++generationIdRef.current
     setIsModalReceiptOpen(true)
     setIsLoading(true)
     setErrorMessage(null)
+    setReceiptImage(null)
 
     try {
       await document.fonts.ready
@@ -20,18 +23,31 @@ export const useGenerateReceipt = () => {
         scale: 2,
       });
 
+      if (generationId !== generationIdRef.current) return
       setReceiptImage(dataUrl)
     } catch (error) {
+      if (generationId !== generationIdRef.current) return
       console.error("Error generando el recibo en este navegador:", error)
       setErrorMessage("Hubo un problema al generar la imagen. Por favor, intenta usar otro navegador si el error persiste.")
     } finally {
-      setIsLoading(false)
+      if (generationId === generationIdRef.current) {
+        setIsLoading(false)
+      }
     }
   }
 
   const onClose = () => {
+    generationIdRef.current += 1
     setIsModalReceiptOpen(false)
     setIsLoading(false)
+    setErrorMessage(null)
+  }
+
+  const clearReceipt = () => {
+    generationIdRef.current += 1
+    setIsModalReceiptOpen(false)
+    setIsLoading(false)
+    setReceiptImage(null)
     setErrorMessage(null)
   }
 
@@ -43,5 +59,6 @@ export const useGenerateReceipt = () => {
     previewRef,
     handleGenerate,
     onClose,
+    clearReceipt,
   }
 }

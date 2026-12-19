@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ReceiptSchema } from './schemas'
+import { createReceiptDefaultValues, ReceiptSchema } from './schemas'
 
 const validReceipt = {
   customerName: 'Juan Pérez',
@@ -20,6 +20,21 @@ const validReceipt = {
   modifyTotalToPay: false,
   totalToPay: 20,
 }
+
+describe('createReceiptDefaultValues', () => {
+  it('includes all boolean toggles disabled and returns fresh objects', () => {
+    const first = createReceiptDefaultValues()
+    const second = createReceiptDefaultValues()
+
+    expect(first.independantSubjectOrService).toBe(false)
+    expect(first.independantModality).toBe(false)
+    expect(first.independantPricePerHour).toBe(false)
+    expect(first.modifyTotalToPay).toBe(false)
+    expect(first.pricePerHour).toBe('')
+    expect(first).not.toBe(second)
+    expect(first.items).not.toBe(second.items)
+  })
+})
 
 describe('ReceiptSchema', () => {
   it('accepts a complete valid receipt', () => {
