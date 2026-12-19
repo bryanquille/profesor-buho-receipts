@@ -15,8 +15,8 @@ Single-page Vite + React 19 + TypeScript app that generates a payment receipt pr
 
 - Entry flow: `src/main.tsx` → `src/App.tsx` → `src/layout/MainLayout.tsx` → `src/components/receipt/Receipt.tsx`.
 - `Receipt.tsx` owns the single `react-hook-form` `FormProvider` (`zodResolver(ReceiptSchema)` from `src/lib/schemas.ts`) and wraps `ReceiptForm`, `ReceiptPreview`, the hidden `LightReceipt`, and `ReceiptActionsModal`. All form components read/write via `useFormContext`.
-- **Receipt markup is duplicated** in `ReceiptPreview.tsx` (theme-aware, on-screen) and `LightReceipt.tsx` (always light theme, fixed width, rendered offscreen as the PNG capture target). Any field/layout change to the receipt must be made in both.
-- PNG export: `src/hooks/useGenerateReceipt.ts` captures `LightReceipt` with `domToPng` from `modern-screenshot` (scale 2, awaits `document.fonts.ready`). README's `html-to-image`/React 18 claims are outdated.
+- Receipt markup lives in `src/components/receipt/ReceiptContent.tsx` with an `isTextLightTheme` prop. `ReceiptPreview.tsx` renders the theme-aware on-screen version; `LightReceipt.tsx` forwards the capture ref to the always-light, fixed-width version rendered offscreen for PNG export. Add fields in `ReceiptContent` so preview and export stay in sync.
+- PNG export: `src/hooks/useGenerateReceipt.ts` captures `LightReceipt` with `domToPng` from `modern-screenshot` (scale 2, awaits `document.fonts.ready`); modal errors are surfaced through `errorMessage` rather than `alert`.
 - Form schema lives only in `src/lib/schemas.ts` (`ReceiptSchema`, `RECEIPT_DEFAULT_VALUES`, modality map). `hoursOfClasses` is an `HH:mm` duration string converted by `convertTimeToHours` in `src/lib/utils.ts`.
 - Derived values:
   - `DynamicInputs.tsx` effect auto-fills each item's `subtotal` = hours × price (global, or per-item when `independantPricePerHour` is checked). It writes a `toFixed(2)` **string** into a field coerced to number; preserve 2-decimal precision.

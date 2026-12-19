@@ -24,10 +24,10 @@
 
 ## 🛠️ Tech Stack / Stack Tecnológico
 
-- **Frontend:** React 18 + Vite.
-- **Styles:** Tailwind CSS.
+- **Frontend:** React 19 + Vite + TypeScript.
+- **Styles:** Tailwind CSS v4 (`@tailwindcss/vite`).
 - **Form Management / Gestión de Formularios:** React Hook Form + Zod.
-- **Image Capture / Captura de Imagen:** `html-to-image`.
+- **Image Capture / Captura de Imagen:** `modern-screenshot`.
 - **Deployment / Despliegue:** Vercel.
 
 ## 🚀 Local Setup / Instalación Local
@@ -44,12 +44,22 @@
 
 3. ### Install dependencies / Instala las dependencias:
    ```bash
-   npm install
+   pnpm install
    ```
 
 4. ### Start the development server / Inicia el servidor de desarrollo:
    ```bash
-   npm run dev
+   pnpm dev
+   ```
+
+5. ### Build / Compilar para producción:
+   ```bash
+   pnpm build
+   ```
+
+6. ### Lint / Revisar el código:
+   ```bash
+   pnpm lint
    ```
 
 ## 📋 Roadmap / Próximos Pasos

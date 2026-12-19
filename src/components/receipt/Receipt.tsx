@@ -13,7 +13,7 @@ function Receipt() {
     defaultValues: RECEIPT_DEFAULT_VALUES
   })
 
-  const { isModalReceiptOpen, isLoading, receiptImage, previewRef, handleGenerate, onClose } = useGenerateReceipt()
+  const { isModalReceiptOpen, isLoading, receiptImage, errorMessage, previewRef, handleGenerate, onClose } = useGenerateReceipt()
 
   return (
     <FormProvider {...methods}>
@@ -31,6 +31,7 @@ function Receipt() {
       <ReceiptActionsModal
         isOpen={isModalReceiptOpen}
         isLoading={isLoading}
+        errorMessage={errorMessage}
         onClose={onClose}
         image={receiptImage}
       />

@@ -1,3 +1,5 @@
+import { convertTimeToHours } from "../../lib/utils"
+
 interface ReceiptServiceDetailsPropsTypes {
   subjectOrService: string;
   modality: string;
@@ -15,8 +17,8 @@ function ReceiptServiceDetails({
   subtotal,
   isTextLightTheme }: ReceiptServiceDetailsPropsTypes) {
 
-  const totalHours = (Number(hoursOfClasses.split(':')[0])
-    + Number(hoursOfClasses.split(':')[1]) / 60).toFixed(2)
+  const parsedHours = convertTimeToHours(hoursOfClasses)
+  const totalHours = Number.isFinite(parsedHours) ? parsedHours.toFixed(2) : '0.00'
 
   return (
     <div className="mb-1.5 flex justify-between items-center">
@@ -29,11 +31,11 @@ function ReceiptServiceDetails({
           <time dateTime={dateOfClasses}>
             {dateOfClasses.split('-').reverse().join('/')}
           </time>
-          <span> - {isNaN(Number(totalHours)) ? '0.00' : totalHours} {Number(totalHours) > 1 ? 'Horas' : 'Hora'}</span>
+          <span> - {totalHours} {Number(totalHours) > 1 ? 'Horas' : 'Hora'}</span>
         </p>
       </div>
       <p className={`text-xl ${isTextLightTheme ? 'text-slate-950' : 'text-slate-950 dark:text-primary-neutral'}`}>
-        ${(subtotal).toFixed(2)}
+        ${(Number(subtotal) || 0).toFixed(2)}
       </p>
     </div>
   )

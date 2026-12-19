@@ -38,8 +38,7 @@ function ReceiptForm({ onGenerate }: ReceiptFormPropsTypes) {
 
   const { isModifyTotalToPay } = useModifyTotal()
 
-  const onSubmit = (data: ReceiptData) => {
-    console.log(data)
+  const onSubmit = () => {
     onGenerate()
   }
 
